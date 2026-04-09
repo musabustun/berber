@@ -97,21 +97,16 @@ export function createAppointment(
   name: string,
   date: string,
   time: string,
-  duration: number
+  duration: number,
+  seat: number
 ): { appointment?: Appointment; error?: string } {
   const appointments = getAppointmentsByDate(date);
 
-  let assignedSeat: number | null = null;
-  for (const seat of [1, 2, 3]) {
-    if (isSeatFreeForSlot(seat, time, duration, appointments)) {
-      assignedSeat = seat;
-      break;
-    }
+  if (!isSeatFreeForSlot(seat, time, duration, appointments)) {
+    return { error: 'SEAT_TAKEN' };
   }
 
-  if (assignedSeat === null) {
-    return { error: 'SLOT_FULL' };
-  }
+  const assignedSeat = seat;
 
   const stmt = db.prepare(
     'INSERT INTO appointments (name, date, time, duration, seat) VALUES (?, ?, ?, ?, ?)'

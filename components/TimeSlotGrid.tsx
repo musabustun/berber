@@ -10,72 +10,112 @@ interface SlotInfo {
 interface TimeSlotGridProps {
   slots: SlotInfo[];
   selectedTime: string | null;
-  onSelect: (time: string) => void;
+  selectedSeat: number | null;
+  onSelectTime: (time: string) => void;
+  onSelectSeat: (seat: number) => void;
 }
 
-export default function TimeSlotGrid({ slots, selectedTime, onSelect }: TimeSlotGridProps) {
+export default function TimeSlotGrid({
+  slots,
+  selectedTime,
+  selectedSeat,
+  onSelectTime,
+  onSelectSeat,
+}: TimeSlotGridProps) {
   if (slots.length === 0) {
     return (
-      <p className="text-center text-[#94a3b8] py-8 text-sm">
+      <p className="text-center py-8 text-sm" style={{ color: 'var(--text-muted)' }}>
         Bu tarih için uygun slot bulunamadı.
       </p>
     );
   }
 
-  return (
-    <div className="grid grid-cols-3 gap-2">
-      {slots.map((slot) => {
-        const isSelected = selectedTime === slot.time;
-        const isFull = !slot.available;
+  const selectedSlot = slots.find((s) => s.time === selectedTime);
 
-        return (
-          <button
-            key={slot.time}
-            disabled={isFull}
-            onClick={() => onSelect(slot.time)}
-            className={`
-              relative flex flex-col items-center justify-center rounded-xl py-3 px-2 transition-all active:scale-95
-              ${isFull
-                ? 'bg-[#1e293b] opacity-40 cursor-not-allowed'
-                : isSelected
-                  ? 'bg-amber-400 text-[#0f172a]'
-                  : 'bg-[#1e293b] text-white hover:bg-[#263548]'
-              }
-            `}
-          >
-            <span className={`text-sm font-bold ${isSelected ? 'text-[#0f172a]' : 'text-white'}`}>
-              {slot.time}
-            </span>
-            <div className="flex gap-1 mt-1.5">
-              {[1, 2, 3].map((seat) => (
-                <span
-                  key={seat}
-                  className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                    slot.seatsTaken.includes(seat)
-                      ? isSelected
-                        ? 'bg-[#0f172a]/50'
-                        : 'bg-[#94a3b8]'
-                      : isSelected
-                        ? 'bg-[#0f172a]/20'
-                        : 'bg-[#334155]'
-                  }`}
-                />
-              ))}
-            </div>
-            {!isFull && !isSelected && (
-              <span className="text-[10px] text-[#94a3b8] mt-0.5">
-                {slot.seatsAvailable.length}/3 boş
+  return (
+    <div className="space-y-4">
+      {/* Saat grid */}
+      <div className="grid grid-cols-4 gap-1.5">
+        {slots.map((slot) => {
+          const isSelected = selectedTime === slot.time;
+          const isFull = !slot.available;
+
+          return (
+            <button
+              key={slot.time}
+              disabled={isFull}
+              onClick={() => onSelectTime(slot.time)}
+              className="flex flex-col items-center justify-center rounded-xl py-2.5 px-1 transition-all active:scale-95 text-sm font-medium"
+              style={{
+                background: isSelected
+                  ? 'var(--accent)'
+                  : 'var(--bg-subtle)',
+                color: isSelected
+                  ? 'var(--accent-fg)'
+                  : isFull
+                  ? 'var(--text-faint)'
+                  : 'var(--text)',
+                opacity: isFull ? 0.45 : 1,
+                cursor: isFull ? 'not-allowed' : 'pointer',
+                border: isSelected ? 'none' : '1px solid var(--border)',
+              }}
+            >
+              <span>{slot.time}</span>
+              <span
+                className="text-[10px] mt-0.5"
+                style={{
+                  color: isSelected ? 'var(--accent-fg)' : 'var(--text-faint)',
+                  opacity: isSelected ? 0.7 : 1,
+                }}
+              >
+                {isFull ? 'dolu' : `${slot.seatsAvailable.length} boş`}
               </span>
-            )}
-            {isFull && (
-              <span className="text-[10px] text-[#94a3b8] mt-0.5">Dolu</span>
-            )}
-            {isSelected && (
-              <span className="text-[10px] text-[#0f172a]/70 mt-0.5">Seçildi</span>
-            )}
-          </button>
-        );
-      })}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Koltuk seçimi — saat seçilince açılır */}
+      {selectedTime && selectedSlot && (
+        <div
+          className="rounded-xl p-4 space-y-3"
+          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
+        >
+          <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            {selectedTime} için koltuk seç
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {[1, 2, 3].map((seat) => {
+              const isTaken = selectedSlot.seatsTaken.includes(seat);
+              const isChosen = selectedSeat === seat;
+              return (
+                <button
+                  key={seat}
+                  disabled={isTaken}
+                  onClick={() => onSelectSeat(seat)}
+                  className="py-3 rounded-xl text-sm font-semibold transition-all active:scale-95"
+                  style={{
+                    background: isChosen
+                      ? 'var(--accent)'
+                      : 'var(--surface)',
+                    color: isChosen
+                      ? 'var(--accent-fg)'
+                      : isTaken
+                      ? 'var(--text-faint)'
+                      : 'var(--text)',
+                    border: isChosen ? 'none' : '1px solid var(--border)',
+                    opacity: isTaken ? 0.4 : 1,
+                    cursor: isTaken ? 'not-allowed' : 'pointer',
+                    textDecoration: isTaken ? 'line-through' : 'none',
+                  }}
+                >
+                  Koltuk {seat}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

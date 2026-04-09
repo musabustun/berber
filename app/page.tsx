@@ -49,7 +49,6 @@ function formatFullDate(dateStr: string) {
   return d.toLocaleDateString('tr-TR', {
     day: 'numeric',
     month: 'long',
-    year: 'numeric',
     weekday: 'long',
   });
 }
@@ -59,8 +58,25 @@ export default function HomePage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
 
   const dateChips = getDateChips();
+
+  // Dark mode: persist in localStorage
+  useEffect(() => {
+    const stored = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = stored ? stored === 'dark' : prefersDark;
+    setDarkMode(isDark);
+    document.documentElement.classList.toggle('dark', isDark);
+  }, []);
+
+  const toggleDark = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    document.documentElement.classList.toggle('dark', next);
+    localStorage.setItem('theme', next ? 'dark' : 'light');
+  };
 
   const fetchAppointments = useCallback(async () => {
     setLoading(true);
@@ -83,28 +99,53 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#0f172a] flex flex-col">
+    <div className="min-h-dvh flex flex-col" style={{ background: 'var(--bg)' }}>
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur border-b border-[#1e293b]">
-        <div className="flex items-center justify-between px-5 py-4">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">✂️</span>
-            <h1 className="text-xl font-bold text-white tracking-tight">Berber</h1>
+      <header
+        className="sticky top-0 z-30 backdrop-blur"
+        style={{
+          background: 'color-mix(in srgb, var(--bg) 90%, transparent)',
+          borderBottom: '1px solid var(--border)',
+        }}
+      >
+        <div className="flex items-center justify-between px-4 py-3">
+          <h1 className="text-base font-semibold" style={{ color: 'var(--text)' }}>
+            Randevular
+          </h1>
+          <div className="flex items-center gap-1">
+            {/* Dark mode toggle */}
+            <button
+              onClick={toggleDark}
+              className="w-9 h-9 flex items-center justify-center rounded-lg transition"
+              style={{ color: 'var(--text-muted)' }}
+              aria-label="Tema değiştir"
+            >
+              {darkMode ? (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              )}
+            </button>
+            <Link
+              href="/settings"
+              className="w-9 h-9 flex items-center justify-center rounded-lg transition"
+              style={{ color: 'var(--text-muted)' }}
+              aria-label="Ayarlar"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </Link>
           </div>
-          <Link
-            href="/settings"
-            className="w-10 h-10 flex items-center justify-center rounded-xl text-[#94a3b8] hover:bg-[#1e293b] transition"
-            aria-label="Ayarlar"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-          </Link>
         </div>
 
         {/* Date chips */}
-        <div className="flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide">
+        <div className="flex gap-1.5 px-4 pb-3 overflow-x-auto scrollbar-hide">
           {dateChips.map((dateStr) => {
             const { top, bottom } = formatChipDate(dateStr);
             const isSelected = selectedDate === dateStr;
@@ -112,16 +153,22 @@ export default function HomePage() {
               <button
                 key={dateStr}
                 onClick={() => setSelectedDate(dateStr)}
-                className={`flex-shrink-0 flex flex-col items-center px-4 py-2 rounded-2xl transition-all active:scale-95 ${
-                  isSelected
-                    ? 'bg-amber-400 text-[#0f172a]'
-                    : 'bg-[#1e293b] text-[#94a3b8] hover:bg-[#263548]'
-                }`}
+                className="flex-shrink-0 flex flex-col items-center px-3 py-2 rounded-xl transition-all active:scale-95 min-w-[52px]"
+                style={{
+                  background: isSelected ? 'var(--accent)' : 'var(--bg-subtle)',
+                  border: isSelected ? 'none' : '1px solid var(--border)',
+                }}
               >
-                <span className={`text-xs font-semibold ${isSelected ? 'text-[#0f172a]' : 'text-[#94a3b8]'}`}>
+                <span
+                  className="text-xs font-semibold"
+                  style={{ color: isSelected ? 'var(--accent-fg)' : 'var(--text-muted)' }}
+                >
                   {top}
                 </span>
-                <span className={`text-xs mt-0.5 ${isSelected ? 'text-[#0f172a]/80' : 'text-[#475569]'}`}>
+                <span
+                  className="text-xs mt-0.5"
+                  style={{ color: isSelected ? 'var(--accent-fg)' : 'var(--text-faint)', opacity: isSelected ? 0.75 : 1 }}
+                >
                   {bottom}
                 </span>
               </button>
@@ -131,11 +178,16 @@ export default function HomePage() {
       </header>
 
       {/* Content */}
-      <main className="flex-1 px-5 pt-5 pb-28">
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-sm text-[#94a3b8] capitalize">{formatFullDate(selectedDate)}</p>
+      <main className="flex-1 px-4 pt-4 pb-28">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs capitalize" style={{ color: 'var(--text-muted)' }}>
+            {formatFullDate(selectedDate)}
+          </p>
           {!loading && (
-            <span className="text-xs font-medium bg-[#1e293b] text-[#94a3b8] px-2.5 py-1 rounded-full">
+            <span
+              className="text-xs px-2 py-0.5 rounded-full"
+              style={{ background: 'var(--bg-subtle)', color: 'var(--text-faint)', border: '1px solid var(--border)' }}
+            >
               {appointments.length} randevu
             </span>
           )}
@@ -143,18 +195,22 @@ export default function HomePage() {
 
         {loading ? (
           <div className="flex justify-center py-16">
-            <div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+            <div
+              className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin"
+              style={{ borderColor: 'var(--border-strong)', borderTopColor: 'transparent' }}
+            />
           </div>
         ) : appointments.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="text-5xl mb-4">📅</div>
-            <p className="text-[#94a3b8] text-base font-medium">Bu gün için randevu yok</p>
-            <p className="text-[#475569] text-sm mt-1">
-              Aşağıdaki butona tıklayarak ekleyebilirsin
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <p className="text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
+              Bu gün için randevu yok
+            </p>
+            <p className="text-xs mt-1" style={{ color: 'var(--text-faint)' }}>
+              Aşağıdan randevu ekleyebilirsin
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {appointments.map((appt) => (
               <AppointmentCard key={appt.id} appointment={appt} onDelete={handleDelete} />
             ))}
@@ -163,12 +219,18 @@ export default function HomePage() {
       </main>
 
       {/* FAB */}
-      <div className="fixed bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-[#0f172a] via-[#0f172a]/90 to-transparent pointer-events-none">
+      <div
+        className="fixed bottom-0 left-0 right-0 px-4 py-4"
+        style={{
+          background: 'linear-gradient(to top, var(--bg) 60%, transparent)',
+        }}
+      >
         <button
           onClick={() => setIsSheetOpen(true)}
-          className="pointer-events-auto w-full py-4 rounded-2xl bg-amber-400 text-[#0f172a] font-bold text-base shadow-lg shadow-amber-400/20 hover:bg-amber-300 active:scale-95 transition-all flex items-center justify-center gap-2"
+          className="w-full py-3.5 rounded-xl font-semibold text-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+          style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>

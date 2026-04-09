@@ -74,18 +74,24 @@ export default function SettingsForm() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+        <div
+          className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin"
+          style={{ borderColor: 'var(--border-strong)', borderTopColor: 'transparent' }}
+        />
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Çalışma günleri */}
-      <div>
-        <h2 className="text-xs font-semibold text-[#94a3b8] uppercase tracking-widest mb-4">
+      <section
+        className="rounded-xl p-4"
+        style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+      >
+        <p className="text-xs font-medium mb-3" style={{ color: 'var(--text-muted)' }}>
           Çalışma Günleri
-        </h2>
+        </p>
         <div className="flex gap-2 flex-wrap">
           {DAYS.map((day) => {
             const active = settings.open_days.includes(day.value);
@@ -93,60 +99,63 @@ export default function SettingsForm() {
               <button
                 key={day.value}
                 onClick={() => toggleDay(day.value)}
-                className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all active:scale-95 ${
-                  active
-                    ? 'bg-amber-400 text-[#0f172a]'
-                    : 'bg-[#1e293b] text-[#94a3b8] border border-[#334155] hover:border-amber-400/40'
-                }`}
+                className="px-3.5 py-2 rounded-lg text-sm font-medium transition-all active:scale-95"
+                style={{
+                  background: active ? 'var(--accent)' : 'var(--bg-subtle)',
+                  color: active ? 'var(--accent-fg)' : 'var(--text-muted)',
+                  border: active ? 'none' : '1px solid var(--border)',
+                }}
               >
                 {day.label}
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
       {/* Mesai saatleri */}
-      <div>
-        <h2 className="text-xs font-semibold text-[#94a3b8] uppercase tracking-widest mb-4">
-          Mesai Saatleri
-        </h2>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between bg-[#1e293b] rounded-xl px-4 py-3 border border-[#334155]">
-            <span className="text-sm text-white">İlk Randevu</span>
-            <input
-              type="time"
-              value={settings.open_time}
-              onChange={(e) => handleTimeChange('open_time', e.target.value)}
-              className="bg-transparent text-amber-400 font-bold text-base focus:outline-none [color-scheme:dark]"
-            />
-          </div>
-          <div className="flex items-center justify-between bg-[#1e293b] rounded-xl px-4 py-3 border border-[#334155]">
-            <span className="text-sm text-white">Son Randevu</span>
-            <input
-              type="time"
-              value={settings.close_time}
-              onChange={(e) => handleTimeChange('close_time', e.target.value)}
-              className="bg-transparent text-amber-400 font-bold text-base focus:outline-none [color-scheme:dark]"
-            />
-          </div>
+      <section
+        className="rounded-xl overflow-hidden"
+        style={{ border: '1px solid var(--border)' }}
+      >
+        <div
+          className="flex items-center justify-between px-4 py-3.5"
+          style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}
+        >
+          <span className="text-sm" style={{ color: 'var(--text)' }}>İlk Randevu</span>
+          <input
+            type="time"
+            value={settings.open_time}
+            onChange={(e) => handleTimeChange('open_time', e.target.value)}
+            className="text-sm font-medium focus:outline-none bg-transparent [color-scheme:light] dark:[color-scheme:dark]"
+            style={{ color: 'var(--text)' }}
+          />
         </div>
-      </div>
+        <div
+          className="flex items-center justify-between px-4 py-3.5"
+          style={{ background: 'var(--surface)' }}
+        >
+          <span className="text-sm" style={{ color: 'var(--text)' }}>Son Randevu</span>
+          <input
+            type="time"
+            value={settings.close_time}
+            onChange={(e) => handleTimeChange('close_time', e.target.value)}
+            className="text-sm font-medium focus:outline-none bg-transparent [color-scheme:light] dark:[color-scheme:dark]"
+            style={{ color: 'var(--text)' }}
+          />
+        </div>
+      </section>
 
-      {error && <p className="text-rose-400 text-sm">{error}</p>}
+      {error && <p className="text-sm" style={{ color: 'var(--danger)' }}>{error}</p>}
       {saved && (
-        <p className="text-emerald-400 text-sm text-center font-medium">
-          Ayarlar kaydedildi
+        <p className="text-sm text-center font-medium" style={{ color: 'var(--text-muted)' }}>
+          Kaydedildi
         </p>
       )}
 
-      {/* Bilgi kutusu */}
-      <div className="bg-[#1e293b] border border-[#334155] rounded-2xl p-4">
-        <p className="text-xs text-[#94a3b8] leading-relaxed">
-          Randevu slotları 30 dakikalık aralıklarla oluşturulur. 3 koltuk için aynı saatte
-          en fazla 3 randevu alınabilir.
-        </p>
-      </div>
+      <p className="text-xs" style={{ color: 'var(--text-faint)' }}>
+        Randevu slotları 30 dakikalık aralıklarla listelenir. Aynı saatte 3 koltuğa kadar randevu alınabilir.
+      </p>
     </div>
   );
 }

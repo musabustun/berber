@@ -1,18 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f172a;
-  --foreground: #f8fafc;
+  --bg: #ffffff;
+  --bg-subtle: #f5f5f5;
+  --surface: #ffffff;
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --text: #171717;
+  --text-muted: #737373;
+  --text-faint: #a3a3a3;
+  --accent: #171717;
+  --accent-fg: #ffffff;
+  --accent-hover: #404040;
+  --danger: #dc2626;
+}
+
+.dark {
+  --bg: #0a0a0a;
+  --bg-subtle: #171717;
+  --surface: #1a1a1a;
+  --border: #262626;
+  --border-strong: #404040;
+  --text: #fafafa;
+  --text-muted: #a3a3a3;
+  --text-faint: #525252;
+  --accent: #fafafa;
+  --accent-fg: #0a0a0a;
+  --accent-hover: #e5e5e5;
+  --danger: #ef4444;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Hide scrollbar but keep functionality */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -21,12 +45,6 @@ body {
   display: none;
 }
 
-/* Smooth scrolling */
-* {
-  scroll-behavior: smooth;
-}
-
-/* Better touch targets */
 button, a {
   -webkit-tap-highlight-color: transparent;
 }

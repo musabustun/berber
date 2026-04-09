@@ -34,9 +34,14 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Süre 30 veya 60 olmalı' }, { status: 400 });
     }
 
-    const result = createAppointment(name.trim(), date, time, duration);
-    if (result.error === 'SLOT_FULL') {
-      return Response.json({ error: 'Bu slot dolu' }, { status: 409 });
+    const seat = parseInt(body.seat);
+    if (![1, 2, 3].includes(seat)) {
+      return Response.json({ error: 'Koltuk 1, 2 veya 3 olmalı' }, { status: 400 });
+    }
+
+    const result = createAppointment(name.trim(), date, time, duration, seat);
+    if (result.error === 'SEAT_TAKEN') {
+      return Response.json({ error: 'Bu koltuk dolu' }, { status: 409 });
     }
 
     return Response.json(result.appointment, { status: 201 });
