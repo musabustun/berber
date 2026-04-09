@@ -30,6 +30,9 @@ export default function SettingsPage() {
 
       <main className="px-4 py-5">
         <SettingsForm />
+        <p className="text-center text-[10px] mt-8" style={{ color: 'var(--text-faint)' }}>
+          developed by Musab Ustun
+        </p>
       </main>
     </div>
   );

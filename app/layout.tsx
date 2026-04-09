@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist } from 'next/font/google';
+import InstallBanner from '@/components/InstallBanner';
 import './globals.css';
 
 const geistSans = Geist({
@@ -8,18 +9,18 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: 'Berber Randevu',
+  title: 'Randevu Yap',
   description: 'Berber dükkanı randevu sistemi',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Berber',
+    statusBarStyle: 'default',
+    title: 'Randevu Yap',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0f172a',
+  themeColor: '#ffffff',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -31,7 +32,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="tr" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#0f172a]">{children}</body>
+      <body className="min-h-full flex flex-col" style={{ background: 'var(--bg)' }}>
+        {children}
+        <InstallBanner />
+      </body>
     </html>
   );
 }

@@ -62,11 +62,10 @@ export default function HomePage() {
 
   const dateChips = getDateChips();
 
-  // Dark mode: persist in localStorage
+  // Dark mode: persist in localStorage, default light
   useEffect(() => {
     const stored = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = stored ? stored === 'dark' : prefersDark;
+    const isDark = stored === 'dark';
     setDarkMode(isDark);
     document.documentElement.classList.toggle('dark', isDark);
   }, []);
@@ -236,6 +235,9 @@ export default function HomePage() {
           </svg>
           Randevu Ekle
         </button>
+        <p className="text-center text-[10px] mt-2" style={{ color: 'var(--text-faint)' }}>
+          developed by Musab Ustun
+        </p>
       </div>
 
       <AddAppointmentSheet

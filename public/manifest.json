@@ -1,11 +1,11 @@
 {
-  "name": "Berber Randevu",
-  "short_name": "Berber",
+  "name": "Randevu Yap",
+  "short_name": "Randevu Yap",
   "description": "Berber dükkanı randevu sistemi",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "orientation": "portrait",
   "icons": [
     {
