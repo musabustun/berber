@@ -1,5 +1,5 @@
 import 'server-only';
-import { db } from './db';
+import { db, ensureInit } from './db';
 
 export interface Settings {
   open_days: number[];
@@ -7,8 +7,10 @@ export interface Settings {
   close_time: string;
 }
 
-export function getSettings(): Settings {
-  const rows = db.prepare('SELECT key, value FROM settings').all() as { key: string; value: string }[];
+export async function getSettings(): Promise<Settings> {
+  await ensureInit();
+  const result = await db.execute('SELECT key, value FROM settings');
+  const rows = result.rows as unknown as { key: string; value: string }[];
   const map: Record<string, string> = {};
   for (const row of rows) {
     map[row.key] = row.value;
@@ -20,12 +22,30 @@ export function getSettings(): Settings {
   };
 }
 
-export function updateSettings(settings: Partial<Settings>): void {
-  const stmt = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
-  const updateMany = db.transaction((data: Partial<Settings>) => {
-    if (data.open_days !== undefined) stmt.run('open_days', JSON.stringify(data.open_days));
-    if (data.open_time !== undefined) stmt.run('open_time', JSON.stringify(data.open_time));
-    if (data.close_time !== undefined) stmt.run('close_time', JSON.stringify(data.close_time));
-  });
-  updateMany(settings);
+export async function updateSettings(settings: Partial<Settings>): Promise<void> {
+  await ensureInit();
+  const statements: any[] = [];
+  
+  if (settings.open_days !== undefined) {
+    statements.push({
+      sql: 'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+      args: ['open_days', JSON.stringify(settings.open_days)]
+    });
+  }
+  if (settings.open_time !== undefined) {
+    statements.push({
+      sql: 'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+      args: ['open_time', JSON.stringify(settings.open_time)]
+    });
+  }
+  if (settings.close_time !== undefined) {
+    statements.push({
+      sql: 'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+      args: ['close_time', JSON.stringify(settings.close_time)]
+    });
+  }
+
+  if (statements.length > 0) {
+    await db.batch(statements, "write");
+  }
 }

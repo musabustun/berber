@@ -1,7 +1,7 @@
 import { getSettings, updateSettings } from '@/lib/settings';
 
 export async function GET() {
-  const settings = getSettings();
+  const settings = await getSettings();
   return Response.json(settings);
 }
 
@@ -17,7 +17,7 @@ export async function PUT(request: Request) {
       return Response.json({ error: 'Kapanış saati açılış saatinden sonra olmalı' }, { status: 400 });
     }
 
-    updateSettings({ open_days, open_time, close_time });
+    await updateSettings({ open_days, open_time, close_time });
     return Response.json({ ok: true });
   } catch {
     return Response.json({ error: 'Sunucu hatası' }, { status: 500 });

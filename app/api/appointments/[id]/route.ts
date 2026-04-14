@@ -9,7 +9,7 @@ export async function DELETE(
   if (isNaN(numId)) {
     return Response.json({ error: 'Geçersiz ID' }, { status: 400 });
   }
-  const deleted = deleteAppointment(numId);
+  const deleted = await deleteAppointment(numId);
   if (!deleted) {
     return Response.json({ error: 'Randevu bulunamadı' }, { status: 404 });
   }

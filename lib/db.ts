@@ -1,26 +1,34 @@
 import 'server-only';
-import Database from 'better-sqlite3';
-import path from 'path';
+import { createClient } from '@libsql/client';
 
-const DB_PATH = path.join(process.cwd(), 'data', 'berber.db');
+const url = process.env.TURSO_DATABASE_URL ?? 'file:data/berber.db';
+const authToken = process.env.TURSO_AUTH_TOKEN;
 
-const globalForDb = globalThis as unknown as { db: Database.Database };
+export const db = createClient({
+  url,
+  authToken,
+});
 
-export const db: Database.Database =
-  globalForDb.db ??
-  (() => {
-    const instance = new Database(DB_PATH);
-    instance.pragma('journal_mode = WAL');
-    instance.pragma('foreign_keys = ON');
-    initSchema(instance);
-    return instance;
-  })();
+let isInitialized = false;
 
-if (process.env.NODE_ENV !== 'production') globalForDb.db = db;
+export async function ensureInit() {
+  if (isInitialized) return;
+  
+  try {
+    // Check if table exists
+    const result = await db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='appointments'");
+    if (result.rows.length === 0) {
+      await initSchema();
+    }
+    isInitialized = true;
+  } catch (err) {
+    console.error('Failed to initialize schema:', err);
+  }
+}
 
-function initSchema(db: Database.Database) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS appointments (
+export async function initSchema() {
+  await db.batch([
+    `CREATE TABLE IF NOT EXISTS appointments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       date TEXT NOT NULL,
@@ -28,16 +36,17 @@ function initSchema(db: Database.Database) {
       duration INTEGER NOT NULL,
       seat INTEGER NOT NULL,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS settings (
+    );`,
+    `CREATE TABLE IF NOT EXISTS settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
-    );
-
-    INSERT OR IGNORE INTO settings (key, value) VALUES
-      ('open_days', '[1,2,3,4,5,6]'),
-      ('open_time', '"09:00"'),
-      ('close_time', '"19:00"');
-  `);
+    );`,
+    {
+      sql: `INSERT OR IGNORE INTO settings (key, value) VALUES
+        ('open_days', '[1,2,3,4,5,6]'),
+        ('open_time', '"09:00"'),
+        ('close_time', '"19:00"');`,
+      args: []
+    }
+  ], "write");
 }

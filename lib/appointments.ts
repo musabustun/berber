@@ -1,5 +1,5 @@
 import 'server-only';
-import { db } from './db';
+import { db, ensureInit } from './db';
 
 export interface Appointment {
   id: number;
@@ -45,19 +45,22 @@ function isSeatFreeForSlot(
   });
 }
 
-export function getAppointmentsByDate(date: string): Appointment[] {
-  return db
-    .prepare('SELECT * FROM appointments WHERE date = ? ORDER BY time, seat')
-    .all(date) as Appointment[];
+export async function getAppointmentsByDate(date: string): Promise<Appointment[]> {
+  await ensureInit();
+  const result = await db.execute({
+    sql: 'SELECT * FROM appointments WHERE date = ? ORDER BY time, seat',
+    args: [date]
+  });
+  return result.rows as unknown as Appointment[];
 }
 
-export function getAvailableSlots(
+export async function getAvailableSlots(
   date: string,
   duration: number,
   openTime: string,
   closeTime: string
-): SlotInfo[] {
-  const appointments = getAppointmentsByDate(date);
+): Promise<SlotInfo[]> {
+  const appointments = await getAppointmentsByDate(date);
   const openMin = toMinutes(openTime);
   const closeMin = toMinutes(closeTime);
   const slots: SlotInfo[] = [];
@@ -93,14 +96,15 @@ export function getAvailableSlots(
   return slots;
 }
 
-export function createAppointment(
+export async function createAppointment(
   name: string,
   date: string,
   time: string,
   duration: number,
   seat: number
-): { appointment?: Appointment; error?: string } {
-  const appointments = getAppointmentsByDate(date);
+): Promise<{ appointment?: Appointment; error?: string }> {
+  await ensureInit();
+  const appointments = await getAppointmentsByDate(date);
 
   if (!isSeatFreeForSlot(seat, time, duration, appointments)) {
     return { error: 'SEAT_TAKEN' };
@@ -108,18 +112,26 @@ export function createAppointment(
 
   const assignedSeat = seat;
 
-  const stmt = db.prepare(
-    'INSERT INTO appointments (name, date, time, duration, seat) VALUES (?, ?, ?, ?, ?)'
-  );
-  const result = stmt.run(name, date, time, duration, assignedSeat);
-  const appointment = db
-    .prepare('SELECT * FROM appointments WHERE id = ?')
-    .get(result.lastInsertRowid) as Appointment;
+  const result = await db.execute({
+    sql: 'INSERT INTO appointments (name, date, time, duration, seat) VALUES (?, ?, ?, ?, ?)',
+    args: [name, date, time, duration, assignedSeat]
+  });
+
+  const appointmentResult = await db.execute({
+    sql: 'SELECT * FROM appointments WHERE id = ?',
+    args: [result.lastInsertRowid as any]
+  });
+  
+  const appointment = appointmentResult.rows[0] as unknown as Appointment;
 
   return { appointment };
 }
 
-export function deleteAppointment(id: number): boolean {
-  const result = db.prepare('DELETE FROM appointments WHERE id = ?').run(id);
-  return result.changes > 0;
+export async function deleteAppointment(id: number): Promise<boolean> {
+  await ensureInit();
+  const result = await db.execute({
+    sql: 'DELETE FROM appointments WHERE id = ?',
+    args: [id]
+  });
+  return result.rowsAffected > 0;
 }

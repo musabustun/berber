@@ -7,12 +7,12 @@ export async function GET(request: Request) {
   const duration = parseInt(searchParams.get('duration') ?? '0');
 
   if (duration === 30 || duration === 60) {
-    const settings = getSettings();
-    const slots = getAvailableSlots(date, duration, settings.open_time, settings.close_time);
+    const settings = await getSettings();
+    const slots = await getAvailableSlots(date, duration, settings.open_time, settings.close_time);
     return Response.json(slots);
   }
 
-  const appointments = getAppointmentsByDate(date);
+  const appointments = await getAppointmentsByDate(date);
   return Response.json(appointments);
 }
 
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Koltuk 1, 2 veya 3 olmalı' }, { status: 400 });
     }
 
-    const result = createAppointment(name.trim(), date, time, duration, seat);
+    const result = await createAppointment(name.trim(), date, time, duration, seat);
     if (result.error === 'SEAT_TAKEN') {
       return Response.json({ error: 'Bu koltuk dolu' }, { status: 409 });
     }
